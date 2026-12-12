@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My tasks | TaskFlow{% endblock %}
+{% block content %}
+<section class="welcome-row">
+    <div><p class="eyebrow">YOUR WORKSPACE</p><h1>My tasks</h1><p class="muted">Plan it. Do it. Complete it.</p></div>
+    <div class="task-count">{{ tasks|length }} <span>shown</span></div>
+</section>
+
+<section class="panel">
+    <h2>Add a new task</h2>
+    <form action="{{ url_for('create_task') }}" method="POST" class="task-form">
+        <input name="title" placeholder="What needs to get done?" maxlength="180" required>
+        <input name="description" placeholder="Description (optional)">
+        <input name="due_date" type="date" aria-label="Due date">
+        <button class="primary-btn" type="submit">+ Add task</button>
+    </form>
+</section>
+
+<nav class="filters">
+    {% for item in ['All', 'Pending', 'In Progress', 'Completed'] %}
+        <a class="{% if current_status == item %}active{% endif %}" href="{{ url_for('dashboard', status=item) }}">{{ item }}</a>
+    {% endfor %}
+</nav>
+
+<section class="task-list">
+    {% for task in tasks %}
+    <article class="task-card">
+        <div class="task-heading">
+            <div><span class="status {{ task.status|lower|replace(' ', '-') }}">{{ task.status }}</span><h3>{{ task.title }}</h3></div>
+            {% if task.due_date %}<span class="due-date">Due {{ task.due_date.strftime('%d %b %Y') }}</span>{% endif %}
+        </div>
+        {% if task.description %}<p class="task-description">{{ task.description }}</p>{% endif %}
+        <details class="edit-details">
+            <summary>Edit task</summary>
+            <form action="{{ url_for('update_task', task_id=task.id) }}" method="POST" class="edit-form">
+                <label>Title<input name="title" value="{{ task.title }}" maxlength="180" required></label>
+                <label>Description<input name="description" value="{{ task.description or '' }}"></label>
+                <label>Status<select name="status">{% for s in ['Pending', 'In Progress', 'Completed'] %}<option {% if task.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+                <label>Due date<input type="date" name="due_date" value="{{ task.due_date.isoformat() if task.due_date else '' }}"></label>
+                <button class="primary-btn small-btn" type="submit">Save changes</button>
+            </form>
+        </details>
+        <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST" class="delete-form" data-confirm="Delete this task?">
+            <button class="delete-btn" type="submit">Delete</button>
+        </form>
+    </article>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon">✓</div><h3>No tasks here yet</h3><p>Add a task above and it will appear here.</p></div>
+    {% endfor %}
+</section>
+{% endblock %}

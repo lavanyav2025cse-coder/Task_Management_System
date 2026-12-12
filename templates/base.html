@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TaskFlow{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('home') }}">TaskFlow<span>.</span></a>
+        {% if session.get('user_id') %}
+        <div class="user-area">
+            <span>Hi, {{ session.get('user_name') }}</span>
+            <form action="{{ url_for('logout') }}" method="POST">
+                <button class="logout-btn" type="submit">Log out</button>
+            </form>
+        </div>
+        {% endif %}
+    </header>
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer>TaskFlow · Organise your day, one task at a time.</footer>
+</body>
+</html>
